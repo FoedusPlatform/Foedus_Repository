@@ -6,9 +6,11 @@ import {
   Link,
 } from 'react-router-dom';
 
-import {
-  RegisterPage,
-} from '../features/auth/pages/RegisterPage';
+import { AuthProvider } from '../features/auth/context/AuthProvider';
+
+import { RegisterPage } from '../features/auth/pages/RegisterPage';
+import { LoginPage } from '../features/auth/pages/LoginPage';
+import { SessionPage } from '../features/auth/pages/SessionPage';
 
 function NotFoundPage() {
   return (
@@ -28,10 +30,13 @@ function NotFoundPage() {
       </p>
 
       <Link
-        to="/register"
-        className="font-medium text-blue-600 hover:underline"
+        to="/login"
+        className="
+          font-medium text-blue-600
+          hover:underline
+        "
       >
-        Volver al registro
+        Volver al inicio
       </Link>
     </main>
   );
@@ -40,24 +45,36 @@ function NotFoundPage() {
 export default function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <Navigate to="/register" replace />
-          }
-        />
+      <AuthProvider>
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <Navigate to="/login" replace />
+            }
+          />
 
-        <Route
-          path="/register"
-          element={<RegisterPage />}
-        />
+          <Route
+            path="/register"
+            element={<RegisterPage />}
+          />
 
-        <Route
-          path="*"
-          element={<NotFoundPage />}
-        />
-      </Routes>
+          <Route
+            path="/login"
+            element={<LoginPage />}
+          />
+
+          <Route
+            path="/session"
+            element={<SessionPage />}
+          />
+
+          <Route
+            path="*"
+            element={<NotFoundPage />}
+          />
+        </Routes>
+      </AuthProvider>
     </BrowserRouter>
   );
 }

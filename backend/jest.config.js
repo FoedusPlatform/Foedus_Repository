@@ -6,8 +6,19 @@ module.exports = {
   testRegex: '.*\\.spec\\.ts$',
 
   transform: {
-    '^.+\\.tsx?$': 'ts-jest',
+    '^.+\\.(t|j)sx?$': [
+      'ts-jest',
+      {
+        tsconfig: {
+          allowJs: true,
+        },
+      },
+    ],
   },
+
+  transformIgnorePatterns: [
+    'node_modules/(?!(@nestjs/jwt)/)',
+  ],
 
   collectCoverageFrom: [
     '**/*.ts',

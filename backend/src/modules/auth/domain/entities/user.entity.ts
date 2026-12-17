@@ -1,11 +1,11 @@
-export interface User {
-  id: string;
-  email: string;
-  passwordHash: string;
-  createdAt: Date;
+export class User {
+  id!: string;
+  email!: string;
+  passwordHash!: string;
+  createdAt!: Date;
 }
 
-export interface NewUser {
-  email: string;
-  passwordHash: string;
+export class NewUser {
+  email!: string;
+  passwordHash!: string;
 }

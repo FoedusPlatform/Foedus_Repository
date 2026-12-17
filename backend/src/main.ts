@@ -9,9 +9,12 @@ import helmet from 'helmet';
 import { AppModule } from './app.module.js';
 import { GlobalExceptionFilter } from './shared/filters/http-exception.filter';
 
+import cookieParser from 'cookie-parser';
+
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
   const config = app.get(ConfigService);
+  app.use(cookieParser());
 
   app.setGlobalPrefix('api/v1');
   app.use(helmet());
@@ -30,7 +33,7 @@ async function bootstrap(): Promise<void> {
   app.useGlobalFilters(new GlobalExceptionFilter());
 
   if (config.get<string>('NODE_ENV') !== 'production') {
-    const swaggerConfig = new DocumentBuilder().setTitle('API de agendamiento').setDescription('Plataforma multiempresa de agendamiento').setVersion('1.0').build();
+    const swaggerConfig = new DocumentBuilder().setTitle('API de agendamiento').setDescription('Plataforma multiempresa de agendamiento').setVersion('1.0').addCookieAuth('accessToken', { type: 'apiKey', in: 'cookie' }, 'access_token').build();
     const document = SwaggerModule.createDocument(app, swaggerConfig);
 
     SwaggerModule.setup('api/docs', app, document);

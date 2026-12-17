@@ -9,6 +9,7 @@ export const envValidationSchema = Joi.object({
     DB_PASSWORD: Joi.string().required(),
     DB_NAME: Joi.string().required(),
     DB_SYNCHRONIZE: Joi.boolean().default(false),
-    JWT_ACCESS_SECRET: Joi.string().required(),
+    JWT_ACCESS_SECRET: Joi.string().min(32).required(),
     COOKIE_SECURE: Joi.boolean().default(false),
+    FRONTEND_ORIGIN: Joi.string().uri({scheme: ['http', 'https']}).required()
 })

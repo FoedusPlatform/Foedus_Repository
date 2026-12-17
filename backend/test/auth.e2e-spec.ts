@@ -32,8 +32,9 @@ describe('Auth register (E2E)', () => {
     process.env.NODE_ENV = 'test';
     process.env.DB_NAME = testDatabaseName;
     process.env.DB_SYNCHRONIZE = 'true';
-    process.env.JWT_ACCESS_SECRET ??= 'e2e-test-secret';
+    process.env.JWT_ACCESS_SECRET ??= 'foedus-e2e-test-secret-only-2026-123456';
     process.env.COOKIE_SECURE = 'false';
+    process.env.FRONTEND_ORIGIN ??= 'http://localhost:5173';
 
     const { AppModule } = await import('../src/app.module');
 
