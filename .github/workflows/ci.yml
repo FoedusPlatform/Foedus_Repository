@@ -1,0 +1,104 @@
+name: Foedus CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+  push:
+    branches:
+      - main
+      - develop
+
+permissions:
+  contents: read
+
+jobs:
+  validation:
+    name: Foedus Validation
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+
+        env:
+          POSTGRES_USER: agenda
+          POSTGRES_PASSWORD: ci_test_password
+          POSTGRES_DB: agendaDB
+
+        ports:
+          - 5432:5432
+
+        options: >-
+          --health-cmd "pg_isready -U agenda -d agendaDB"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      HUSKY: "0"
+
+      NODE_ENV: test
+      PORT: 3000
+
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_USERNAME: agenda
+      DB_PASSWORD: ci_test_password
+      DB_NAME: agendaDB
+      DB_SYNCHRONIZE: "true"
+
+      JWT_ACCESS_SECRET: foedus-ci-test-secret-only-2026-123456
+
+      COOKIE_SECURE: "false"
+      FRONTEND_ORIGIN: http://localhost:5173
+
+      VITE_API_BASE_URL: /api/v1
+      API_PROXY_TARGET: http://localhost:3000
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: Install backend dependencies
+        run: npm ci --prefix backend
+
+      - name: Install frontend dependencies
+        run: npm ci --prefix frontend
+
+      - name: Backend Typecheck
+        run: npm run typecheck:backend
+
+      - name: Frontend Typecheck
+        run: npm run typecheck:frontend
+
+      - name: Frontend ESLint
+        run: npm run lint:frontend
+
+      - name: Backend Unit Tests
+        run: npm run test:backend
+
+      - name: Backend Build
+        run: npm run build:backend
+
+      - name: Frontend Build
+        run: npm run build:frontend
+
+      - name: Backend E2E Tests
+        run: npm run test:e2e
