@@ -1,0 +1,8 @@
+/.github/ @FoedusPlatform/maintainers
+/.husky/ @FoedusPlatform/maintainers
+/package.json @FoedusPlatform/maintainers
+/package-lock.json @FoedusPlatform/maintainers
+/backend/package.json @FoedusPlatform/maintainers
+/backend/package-lock.json @FoedusPlatform/maintainers
+/frontend/package.json @FoedusPlatform/maintainers
+/frontend/package-lock.json @FoedusPlatform/maintainers
