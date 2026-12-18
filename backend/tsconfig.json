@@ -20,7 +20,7 @@
     "forceConsistentCasingInFileNames": true,
     "noFallthroughCasesInSwitch": true,
     "noEmit": false,
-    "types": ["node", "jest", "reflect-metadata"],
+    "types": ["node", "jest", "reflect-metadata"]
   },
   "include": ["src/**/*.ts"],
   "exclude": ["node_modules", "dist", "test"],
