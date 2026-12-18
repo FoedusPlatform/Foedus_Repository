@@ -1,0 +1,3 @@
+echo "Foedus: validando código antes del push..."
+
+npm run validate:push

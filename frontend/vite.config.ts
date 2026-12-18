@@ -22,7 +22,7 @@ export default defineConfig(({ mode }) => {
             process.env.API_PROXY_TARGET ||
             env.API_PROXY_TARGET || 
             process.env.DOCKER_BACKEND_TARGET ||
-            'http://localhost:3000' || 'http://backend:3000',
+            'http://localhost:3000',
 
           changeOrigin: true,
         },
