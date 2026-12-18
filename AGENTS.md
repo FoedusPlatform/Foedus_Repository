@@ -190,3 +190,46 @@ La división anterior en seis historias queda sustituida por las 24 HU del plan;
 8. Integrar, comprobar flujo real, actualizar Jira y cerrar únicamente cuando esté revisado y funcional. No modificar archivos de otros propietarios sin acuerdo.
 
 Prompt IA: Lee AGENTS.md y Plan_proyecto_integrador.md. Soy [nombre], implemento [HU-ID]. Inspecciona repositorio y presenta plan, dependencias y archivos. Respeta contratos, arquitectura, seguridad y propiedad; no amplíes alcance. Implementa pruebas y documentación, e informa resultados reales y pendientes.
+
+## Control de calidad e integración continua
+
+Foedus utiliza Husky 9 en la raíz del repositorio y GitHub Actions para garantizar la calidad del código antes de integrar cambios.
+
+### Instalación obligatoria
+
+Después de clonar el repositorio, ejecutar desde la raíz:
+
+```bash
+npm ci
+npm ci --prefix backend
+npm ci --prefix frontend
+```
+
+### Validaciones locales
+
+- Pre-commit: Typecheck del backend, Typecheck del frontend y ESLint del frontend.
+- Pre-push: Validaciones anteriores, pruebas unitarias del backend y compilación del backend y frontend.
+- CI: Todas las validaciones anteriores y pruebas E2E con PostgreSQL aislado.
+
+Comandos centralizados:
+
+```bash
+npm run validate:commit
+npm run validate:push
+npm run validate:ci
+```
+
+La validación CI completa requiere una instancia PostgreSQL de pruebas y sus respectivas variables de entorno.
+
+### Reglas obligatorias
+
+- No omitir los hooks mediante `--no-verify` o `HUSKY=0` durante el desarrollo habitual.
+- No realizar push directo a ramas protegidas.
+- Toda integración debe realizarse mediante Pull Request.
+- Todas las validaciones obligatorias de GitHub Actions deben ser exitosas.
+- El Pull Request debe contar con al menos una aprobación.
+- No eliminar, desactivar o modificar pruebas para ocultar errores.
+- No utilizar bases de datos de producción para pruebas E2E.
+- No modificar los workflows ni las reglas de validación sin autorización del equipo.
+- Cada desarrollador es responsable de corregir las regresiones introducidas por su historia de usuario.
+- la IA o cualquier agente no puede hacer commit, el responsable siempre debe ser el desarrollador, ya que la IA no puede aparecer como contributor
