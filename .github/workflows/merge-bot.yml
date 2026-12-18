@@ -18,9 +18,7 @@ jobs:
       github.event.comment.body == '/merge'
 
     runs-on: ubuntu-latest
-
     environment: merge-bot
-
     timeout-minutes: 5
 
     concurrency:
@@ -66,10 +64,11 @@ jobs:
           app-id: ${{ vars.FOEDUS_APP_ID }}
           private-key: ${{ secrets.FOEDUS_APP_PRIVATE_KEY }}
 
-      - name: Merge pull request
+      - name: Validate approval and merge
         uses: actions/github-script@v7
         env:
           EXPECTED_SHA: ${{ steps.validate.outputs.sha }}
+          OWNER_LOGIN: ${{ vars.FOEDUS_OWNER_LOGIN }}
         with:
           github-token: ${{ steps.app-token.outputs.token }}
           script: |
@@ -93,6 +92,90 @@ jobs:
               return;
             }
 
+            const ownerLogin = process.env.OWNER_LOGIN?.trim();
+
+            if (!ownerLogin) {
+              core.setFailed('FOEDUS_OWNER_LOGIN is not configured.');
+              return;
+            }
+
+            const isOwner =
+              pr.user.login.toLowerCase() ===
+              ownerLogin.toLowerCase();
+
+            if (!isOwner) {
+              const reviews = await github.paginate(
+                github.rest.pulls.listReviews,
+                {
+                  owner,
+                  repo,
+                  pull_number,
+                  per_page: 100
+                }
+              );
+
+              const latestReviews = new Map();
+
+              for (const review of reviews) {
+                if (!review.user) continue;
+                if (review.user.id === pr.user.id) continue;
+                if (review.user.type !== 'User') continue;
+
+                if (
+                  ['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED']
+                    .includes(review.state)
+                ) {
+                  latestReviews.set(review.user.id, review);
+                }
+              }
+
+              const validApprovals = [];
+              const blockingReviews = [];
+
+              for (const review of latestReviews.values()) {
+                const { data: access } =
+                  await github.rest.repos.getCollaboratorPermissionLevel({
+                    owner,
+                    repo,
+                    username: review.user.login
+                  });
+
+                if (
+                  !['write', 'maintain', 'admin']
+                    .includes(access.permission)
+                ) {
+                  continue;
+                }
+
+                if (review.state === 'CHANGES_REQUESTED') {
+                  blockingReviews.push(review);
+                }
+
+                if (
+                  review.state === 'APPROVED' &&
+                  review.commit_id === pr.head.sha
+                ) {
+                  validApprovals.push(review);
+                }
+              }
+
+              if (blockingReviews.length > 0) {
+                core.setFailed('There are unresolved change requests.');
+                return;
+              }
+
+              if (validApprovals.length === 0) {
+                core.setFailed(
+                  'A valid approval from another developer is required.'
+                );
+                return;
+              }
+
+              core.info('Developer approval verified.');
+            } else {
+              core.info('Owner detected. General approval not required.');
+            }
+
             const { data: result } = await github.rest.pulls.merge({
               owner,
               repo,
@@ -110,5 +193,7 @@ jobs:
               owner,
               repo,
               issue_number: pull_number,
-              body: 'Merge completed at the request of the PR author.'
+              body: isOwner
+                ? 'Merge completed. Owner approval exemption applied.'
+                : 'Merge completed. Developer approval verified.'
             });
